@@ -1,15 +1,16 @@
 ---
-title: Suggest Orgs
+title: NicheFind
 emoji: 🔍
 colorFrom: yellow
 colorTo: red
 sdk: docker
 pinned: false
+short_description: Find your niche in the startup world
 ---
 
-# Suggest Orgs — Startup Finder
+# NicheFind — Startup Discovery Engine
 
-Describe your problem or idea and find startups backed by top accelerators working in the same space.
+Describe your problem or idea and instantly discover funded startups working in the same space.
 
 Searches across **Y Combinator**, **a16z**, **Sequoia**, and **South Park Commons** portfolios using semantic similarity.
 

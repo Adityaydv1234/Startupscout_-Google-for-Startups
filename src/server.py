@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Suggest Orgs — Startup Finder", lifespan=lifespan)
+app = FastAPI(title="NicheFind — Startup Discovery Engine", lifespan=lifespan)
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
