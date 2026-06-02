@@ -1,3 +1,12 @@
+---
+title: Suggest Orgs
+emoji: 🔍
+colorFrom: orange
+colorTo: yellow
+sdk: docker
+pinned: false
+---
+
 # Suggest Orgs — Startup Finder
 
 Describe your problem or idea and find startups backed by top accelerators working in the same space.
