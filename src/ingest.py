@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.embeddings import Embedder
+from src.embeddings import Embedder, embeddings_filename
 from src.sources import ALL_SOURCES
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -33,29 +33,43 @@ def main():
         default="all",
         help="Which source to ingest (default: all)",
     )
+    parser.add_argument(
+        "--embed-only",
+        action="store_true",
+        help="Skip fetching; re-embed existing data/companies.json only",
+    )
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    sources_to_run = ALL_SOURCES if args.source == "all" else {args.source: ALL_SOURCES[args.source]}
+    if args.embed_only:
+        companies_path = DATA_DIR / "companies.json"
+        if not companies_path.exists():
+            print(f"No {companies_path} found. Run a full ingest first.")
+            return
+        with open(companies_path) as f:
+            all_companies = json.load(f)
+        print(f"Loaded {len(all_companies)} companies from {companies_path}")
+    else:
+        sources_to_run = ALL_SOURCES if args.source == "all" else {args.source: ALL_SOURCES[args.source]}
 
-    all_companies: list[dict] = []
-    for name, module in sources_to_run.items():
-        print(f"\n{'='*60}")
-        print(f"Ingesting: {name}")
-        print(f"{'='*60}")
-        try:
-            companies = module.fetch()
-            all_companies.extend(companies)
-            print(f"  -> {len(companies)} companies from {name}")
-        except Exception as e:
-            print(f"  !! Error fetching {name}: {e}")
+        all_companies: list[dict] = []
+        for name, module in sources_to_run.items():
+            print(f"\n{'='*60}")
+            print(f"Ingesting: {name}")
+            print(f"{'='*60}")
+            try:
+                companies = module.fetch()
+                all_companies.extend(companies)
+                print(f"  -> {len(companies)} companies from {name}")
+            except Exception as e:
+                print(f"  !! Error fetching {name}: {e}")
 
-    if not all_companies:
-        print("No companies fetched. Exiting.")
-        return
+        if not all_companies:
+            print("No companies fetched. Exiting.")
+            return
 
-    print(f"\nTotal companies across all sources: {len(all_companies)}")
+        print(f"\nTotal companies across all sources: {len(all_companies)}")
 
     texts = [build_search_text(c) for c in all_companies]
 
@@ -65,20 +79,22 @@ def main():
     print(f"  -> Embedding matrix shape: {embeddings.shape}")
 
     companies_path = DATA_DIR / "companies.json"
-    embeddings_path = DATA_DIR / "embeddings.npy"
+    embeddings_path = DATA_DIR / embeddings_filename(embedder.provider)
 
-    with open(companies_path, "w") as f:
-        json.dump(all_companies, f, separators=(",", ":"))
-    print(f"Saved {companies_path} ({companies_path.stat().st_size / 1024:.0f} KB)")
+    if not args.embed_only:
+        with open(companies_path, "w") as f:
+            json.dump(all_companies, f, separators=(",", ":"))
+        print(f"Saved {companies_path} ({companies_path.stat().st_size / 1024:.0f} KB)")
 
     np.save(embeddings_path, embeddings)
     print(f"Saved {embeddings_path} ({embeddings_path.stat().st_size / 1024 / 1024:.1f} MB)")
 
-    by_source = {}
-    for c in all_companies:
-        by_source.setdefault(c.get("source", "unknown"), 0)
-        by_source[c["source"]] += 1
-    print(f"\nBreakdown: {by_source}")
+    if not args.embed_only:
+        by_source = {}
+        for c in all_companies:
+            by_source.setdefault(c.get("source", "unknown"), 0)
+            by_source[c["source"]] += 1
+        print(f"\nBreakdown: {by_source}")
     print("Done!")
 
 

@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from src.search import SearchEngine
+from src.embeddings import default_min_score, get_provider
 
 engine: SearchEngine | None = None
 
@@ -30,15 +31,16 @@ STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 @app.get("/api/search")
 def api_search(
     q: str = Query(..., min_length=1, description="Search query — describe your problem or idea"),
-    min_score: float = Query(0.35, ge=0, le=1),
+    min_score: float | None = Query(None, ge=0, le=1),
     source: str | None = Query(None),
     batch: str | None = Query(None),
     industry: str | None = Query(None),
     status: str | None = Query(None),
     tag: str | None = Query(None),
 ):
+    score = min_score if min_score is not None else default_min_score(get_provider())
     results = engine.search(
-        q, min_score=min_score, source=source, batch=batch,
+        q, min_score=score, source=source, batch=batch,
         industry=industry, status=status, tag=tag,
     )
     return {"query": q, "count": len(results), "results": results}

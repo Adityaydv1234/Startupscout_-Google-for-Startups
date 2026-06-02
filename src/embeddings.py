@@ -7,16 +7,27 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-PROVIDER = os.environ.get("EMBEDDING_PROVIDER", "local").lower()
-
 LOCAL_MODEL_NAME = "all-MiniLM-L6-v2"
 OPENAI_MODEL_NAME = "text-embedding-3-small"
 BATCH_SIZE = 128
 
 
+def get_provider() -> str:
+    return os.environ.get("EMBEDDING_PROVIDER", "local").lower()
+
+
+def embeddings_filename(provider: str | None = None) -> str:
+    p = provider or get_provider()
+    return f"embeddings.{p}.npy"
+
+
+def default_min_score(provider: str | None = None) -> float:
+    return 0.45 if (provider or get_provider()) == "openai" else 0.35
+
+
 class Embedder:
     def __init__(self):
-        self.provider = PROVIDER
+        self.provider = get_provider()
         if self.provider == "openai":
             from openai import OpenAI
 

@@ -38,7 +38,17 @@ Set `EMBEDDING_PROVIDER` in `.env` to choose the backend:
 | `local` (default) | `all-MiniLM-L6-v2` via sentence-transformers | Free | No |
 | `openai` | `text-embedding-3-small` | ~$0.01 per ingest | `OPENAI_API_KEY` required |
 
-You must re-run `uv run python -m src.ingest` when switching providers, since embedding dimensions differ (384 vs 1536).
+You must re-run ingest when switching providers. Both embedding files can be committed so prod can switch via env var without re-ingesting:
+
+```bash
+# Generate local embeddings (free)
+EMBEDDING_PROVIDER=local uv run python -m src.ingest --embed-only
+
+# Generate OpenAI embeddings (~$0.01 one-time)
+EMBEDDING_PROVIDER=openai uv run python -m src.ingest --embed-only
+```
+
+Saved as `data/embeddings.local.npy` (384-dim) and `data/embeddings.openai.npy` (1536-dim).
 
 ## How It Works
 
