@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.git/
+.gitignore
+.cursor/
+._*
+*.egg-info/
+dist/
+.DS_Store
+.github/
