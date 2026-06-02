@@ -1,8 +1,8 @@
 ---
 title: Suggest Orgs
 emoji: 🔍
-colorFrom: orange
-colorTo: yellow
+colorFrom: yellow
+colorTo: red
 sdk: docker
 pinned: false
 ---
