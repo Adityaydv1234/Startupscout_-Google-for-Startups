@@ -193,6 +193,7 @@ async function doSearch() {
     statusEl.textContent = `${data.count} startup${data.count !== 1 ? "s" : ""} found`;
     statusEl.className = "status";
     renderResults(data);
+    if (window.umami) umami.track("search", { query: q, results: data.count });
   } catch (err) {
     statusEl.textContent = "Search failed — check your connection";
     statusEl.className = "status";
