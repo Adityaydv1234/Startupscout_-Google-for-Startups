@@ -21,5 +21,6 @@ jobs:
         run: |
           git config user.email "deploy@github-actions"
           git config user.name "GitHub Actions"
+          git config lfs.allowincompletepush true
           git remote add hf https://amanydv2112:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_ID}
           git push hf master:main --force
