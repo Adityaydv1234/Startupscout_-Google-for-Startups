@@ -19,8 +19,8 @@ engine: SearchEngine | None = None
 
 
 def _embedding_files_to_fetch() -> list[str]:
-    """Return filenames that should be pulled from R2 (only when R2 is configured)."""
-    if not os.environ.get("R2_ENDPOINT_URL"):
+    """Return filenames that should be pulled from HF Hub (only when configured)."""
+    if not os.environ.get("HF_DATASET_REPO"):
         return []
     provider = get_provider()
     return [

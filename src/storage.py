@@ -1,4 +1,4 @@
-"""Download embedding files from Cloudflare R2 at startup if not present locally."""
+"""Download embedding files from Hugging Face Hub Dataset at startup if not present locally."""
 
 import os
 from pathlib import Path
@@ -6,29 +6,32 @@ from pathlib import Path
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
-def _r2_client():
-    import boto3
-    return boto3.client(
-        "s3",
-        endpoint_url=os.environ["R2_ENDPOINT_URL"],
-        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
-        region_name="auto",
-    )
-
-
 def ensure_embeddings(filenames: list[str]) -> None:
-    """Download any missing embedding files from R2. No-op if already present."""
+    """Download any missing embedding files from HF Hub Dataset. No-op if already present."""
     missing = [f for f in filenames if not (DATA_DIR / f).exists()]
     if not missing:
+        print("Embeddings already present locally, skipping download.")
         return
 
-    bucket = os.environ.get("R2_BUCKET", "nichefind")
-    print(f"Downloading {len(missing)} embedding file(s) from R2 bucket '{bucket}' ...")
-    client = _r2_client()
+    from huggingface_hub import hf_hub_download
 
+    repo_id = os.environ.get("HF_DATASET_REPO")
+    token = os.environ.get("HF_TOKEN")
+
+    if not repo_id:
+        raise RuntimeError(
+            "Missing HF_DATASET_REPO env var. Set it to your HF dataset repo, e.g. 'yourname/nichefind-data'"
+        )
+
+    print(f"Downloading {len(missing)} embedding file(s) from HF dataset '{repo_id}' ...")
     for filename in missing:
         dest = DATA_DIR / filename
         print(f"  ↓ {filename}")
-        client.download_file(bucket, filename, str(dest))
+        hf_hub_download(
+            repo_id=repo_id,
+            filename=filename,
+            repo_type="dataset",
+            token=token,
+            local_dir=str(DATA_DIR),
+        )
         print(f"  ✓ {filename} ({dest.stat().st_size / 1e6:.1f} MB)")
