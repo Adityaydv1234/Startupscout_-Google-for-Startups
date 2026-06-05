@@ -13,13 +13,29 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from src.search import SearchEngine
+from src.embeddings import embeddings_filename, get_provider
 
 engine: SearchEngine | None = None
+
+
+def _embedding_files_to_fetch() -> list[str]:
+    """Return filenames that should be pulled from R2 (only when R2 is configured)."""
+    if not os.environ.get("R2_ENDPOINT_URL"):
+        return []
+    provider = get_provider()
+    return [
+        embeddings_filename(provider, multi=True),
+        embeddings_filename(provider, multi=False),
+    ]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global engine
+    files = _embedding_files_to_fetch()
+    if files:
+        from src.storage import ensure_embeddings
+        ensure_embeddings(files)
     engine = SearchEngine()
     print(f"Loaded {len(engine.companies)} companies with embeddings of shape {engine.embeddings.shape}")
     print(f"Embedding provider: {engine.embedder.provider}")

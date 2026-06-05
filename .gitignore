@@ -7,3 +7,7 @@ __pycache__/
 *.egg-info/
 dist/
 .cursor/
+
+# Large embedding files — use EMBEDDING_PROVIDER=local or openai in prod
+data/embeddings.azure*.npy
+data/embeddings.gemini*.npy
