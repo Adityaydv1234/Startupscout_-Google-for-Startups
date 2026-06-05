@@ -12,6 +12,9 @@ from src.sources import ALL_SOURCES
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
 
+FIELD_NAMES = ["problem", "solution", "industry", "customer"]
+
+
 def build_search_text(c: dict) -> str:
     parts = []
     if c.get("one_liner"):
@@ -23,6 +26,15 @@ def build_search_text(c: dict) -> str:
     if c.get("industries"):
         parts.append("Industries: " + ", ".join(c["industries"]))
     return ". ".join(parts) if parts else c.get("name", "")
+
+
+def build_field_texts(c: dict) -> list[str]:
+    return [
+        c.get("_problem") or c.get("one_liner") or c.get("name", ""),
+        c.get("_solution") or c.get("one_liner") or "",
+        c.get("_industry") or " ".join(c.get("industries") or c.get("tags") or []),
+        c.get("_customer") or "",
+    ]
 
 
 def main():
@@ -37,6 +49,11 @@ def main():
         "--embed-only",
         action="store_true",
         help="Skip fetching; re-embed existing data/companies.json only",
+    )
+    parser.add_argument(
+        "--multi",
+        action="store_true",
+        help="Create per-field embeddings (problem/solution/industry/customer) instead of single blob",
     )
     args = parser.parse_args()
 
@@ -71,15 +88,31 @@ def main():
 
         print(f"\nTotal companies across all sources: {len(all_companies)}")
 
-    texts = [build_search_text(c) for c in all_companies]
-
     embedder = Embedder()
-    print(f"Generating embeddings for {len(texts)} companies (provider: {embedder.provider}, dim: {embedder.dim}) ...")
-    embeddings = embedder.embed_batch(texts)
-    print(f"  -> Embedding matrix shape: {embeddings.shape}")
+
+    if args.multi:
+        print(f"Generating MULTI-FIELD embeddings for {len(all_companies)} companies "
+              f"(provider: {embedder.provider}, dim: {embedder.dim}, fields: {len(FIELD_NAMES)}) ...")
+        per_field: list[list[str]] = [[] for _ in FIELD_NAMES]
+        for c in all_companies:
+            fields = build_field_texts(c)
+            for k, text in enumerate(fields):
+                per_field[k].append(text if text else " ")
+        field_matrices = []
+        for k, field_name in enumerate(FIELD_NAMES):
+            print(f"\n  [{field_name}] Embedding {len(per_field[k])} texts ...")
+            mat = embedder.embed_batch(per_field[k])
+            field_matrices.append(mat)
+        embeddings = np.stack(field_matrices, axis=1)  # (N, 4, dim)
+        print(f"  -> Multi-field embedding shape: {embeddings.shape}")
+    else:
+        texts = [build_search_text(c) for c in all_companies]
+        print(f"Generating embeddings for {len(texts)} companies (provider: {embedder.provider}, dim: {embedder.dim}) ...")
+        embeddings = embedder.embed_batch(texts)
+        print(f"  -> Embedding matrix shape: {embeddings.shape}")
 
     companies_path = DATA_DIR / "companies.json"
-    embeddings_path = DATA_DIR / embeddings_filename(embedder.provider)
+    embeddings_path = DATA_DIR / embeddings_filename(embedder.provider, multi=args.multi)
 
     if not args.embed_only:
         with open(companies_path, "w") as f:

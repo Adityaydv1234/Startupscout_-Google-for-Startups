@@ -161,6 +161,23 @@ body {
   border-color: #f97316;
 }
 
+.hyde-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  color: #71717a;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  padding: 0 0.25rem;
+}
+
+.hyde-toggle input {
+  accent-color: #f97316;
+  cursor: pointer;
+}
+
 /* ---- Status ---- */
 
 .status {

@@ -1,15 +1,18 @@
 """FastAPI server for multi-accelerator startup search."""
 
 import os
+import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
+
+# Ensure project root is on sys.path when running as `python src/server.py`
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi import FastAPI, Query
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 from src.search import SearchEngine
-from src.embeddings import default_min_score, get_provider
 
 engine: SearchEngine | None = None
 
@@ -38,12 +41,12 @@ def api_search(
     status: str | None = Query(None),
     tag: str | None = Query(None),
 ):
-    score = min_score if min_score is not None else default_min_score(get_provider())
+    score = min_score if min_score is not None else engine._default_min_score
     results = engine.search(
         q, min_score=score, source=source, batch=batch,
         industry=industry, status=status, tag=tag,
     )
-    return {"query": q, "count": len(results), "results": results}
+    return {"query": q, "reranker": engine.reranker, "count": len(results), "results": results}
 
 
 @app.get("/api/filters")
@@ -60,7 +63,6 @@ def index():
 
 
 if __name__ == "__main__":
-    import sys, uvicorn
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import uvicorn
     port = int(os.environ.get("PORT", 8000))
     uvicorn.run("src.server:app", host="0.0.0.0", port=port)

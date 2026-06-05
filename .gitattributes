@@ -1,0 +1,2 @@
+data/embeddings.gemini*.npy filter=lfs diff=lfs merge=lfs -text
+data/embeddings.azure*.npy filter=lfs diff=lfs merge=lfs -text
