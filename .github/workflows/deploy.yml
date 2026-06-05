@@ -14,13 +14,30 @@ jobs:
           fetch-depth: 0
           lfs: true
 
-      - name: Push to Hugging Face Spaces
+      - name: Install huggingface_hub
+        run: pip install huggingface_hub
+
+      - name: Upload to Hugging Face Spaces
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE_ID: ${{ vars.HF_SPACE_ID }}
         run: |
-          git config user.email "deploy@github-actions"
-          git config user.name "GitHub Actions"
-          git config lfs.allowincompletepush true
-          git remote add hf https://amanydv2112:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_ID}
-          git push hf master:main --force
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space_id = os.environ["HF_SPACE_ID"]
+
+          api.upload_folder(
+              folder_path=".",
+              repo_id=space_id,
+              repo_type="space",
+              ignore_patterns=[
+                  ".git", ".gitattributes", ".venv", "__pycache__",
+                  "*.pyc", ".env", ".cursor", ".DS_Store",
+                  "data/embeddings.azure*.npy", "data/embeddings.gemini*.npy",
+              ],
+          )
+          print(f"Deployed to {space_id}")
+          EOF
