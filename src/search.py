@@ -51,10 +51,10 @@ class SearchEngine:
         single_path = DATA_DIR / embeddings_filename(self.embedder.provider, multi=False)
 
         if multi_path.exists():
-            raw = np.load(multi_path)
+            raw = np.load(multi_path, allow_pickle=True)
             print(f"Loaded multi-field embeddings: {raw.shape}")
         elif single_path.exists():
-            raw = np.load(single_path)
+            raw = np.load(single_path, allow_pickle=True)
             print(f"Loaded single embeddings: {raw.shape}")
         else:
             raise FileNotFoundError(
