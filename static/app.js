@@ -4,7 +4,7 @@ const resultsEl = document.getElementById("results");
 const filterSource = document.getElementById("filter-source");
 const filterStatus = document.getElementById("filter-status");
 const filterIndustry = document.getElementById("filter-industry");
-const searchKbd = document.getElementById("search-kbd");
+const searchBtn = document.getElementById("search-btn");
 
 const SOURCE_LABELS = {
   yc: "Y Combinator",
@@ -23,7 +23,6 @@ const EXAMPLE_QUERIES = [
 ];
 
 let debounceTimer = null;
-
 async function loadFilters() {
   try {
     const resp = await fetch("/api/filters");
@@ -201,15 +200,6 @@ async function doSearch() {
   }
 }
 
-queryInput.addEventListener("input", () => {
-  clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(doSearch, 400);
-});
-
-filterSource.addEventListener("change", doSearch);
-filterStatus.addEventListener("change", doSearch);
-filterIndustry.addEventListener("change", doSearch);
-
 queryInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     clearTimeout(debounceTimer);
@@ -217,19 +207,20 @@ queryInput.addEventListener("keydown", (e) => {
   }
 });
 
+searchBtn.addEventListener("click", () => {
+  clearTimeout(debounceTimer);
+  doSearch();
+});
+
+filterSource.addEventListener("change", doSearch);
+filterStatus.addEventListener("change", doSearch);
+filterIndustry.addEventListener("change", doSearch);
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && document.activeElement !== queryInput) {
     e.preventDefault();
     queryInput.focus();
   }
-});
-
-queryInput.addEventListener("focus", () => {
-  if (searchKbd) searchKbd.style.display = "none";
-});
-
-queryInput.addEventListener("blur", () => {
-  if (searchKbd && !queryInput.value) searchKbd.style.display = "";
 });
 
 loadFilters();
