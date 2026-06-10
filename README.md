@@ -1,14 +1,14 @@
 ---
-title: NicheFind
+title: StartupScout
 emoji: 🔍
 colorFrom: yellow
 colorTo: red
 sdk: docker
 pinned: false
-short_description: Find your niche in the startup world
+short_description: Discover funded startups in your space
 ---
 
-# NicheFind — Startup Discovery Engine
+# StartupScout — Startup Discovery Engine
 
 Describe your problem or idea and instantly discover funded startups working in the same space.
 
@@ -184,7 +184,7 @@ This app deploys for free to [Hugging Face Spaces](https://huggingface.co/spaces
 2. Generate an [access token](https://huggingface.co/settings/tokens) with write permissions
 3. In your GitHub repo, add these secrets/variables:
    - **Secret** `HF_TOKEN` — your Hugging Face token
-   - **Variable** `HF_SPACE_ID` — e.g. `your-username/nichefind`
+   - **Variable** `HF_SPACE_ID` — e.g. `your-username/startupscout`
 4. Add your API keys as HF Space secrets (`RERANKER`, `COHERE_API_KEY` or `JINA_API_KEY`, `EMBEDDING_PROVIDER`, etc.)
 5. Push to `main` — GitHub Actions syncs to HF Spaces automatically
 

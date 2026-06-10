@@ -1,7 +1,7 @@
 [project]
-name = "suggest-orgs"
+name = "startupscout"
 version = "0.1.0"
-description = "Add your description here"
+description = "Discover funded startups in your space"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

@@ -29,7 +29,7 @@ def ensure_embeddings(filenames: list[str]) -> None:
 
     if not repo_id:
         raise RuntimeError(
-            "Missing HF_DATASET_REPO env var. Set it to your HF dataset repo, e.g. 'yourname/nichefind-data'"
+            "Missing HF_DATASET_REPO env var. Set it to your HF dataset repo, e.g. 'yourname/startupscout-data'"
         )
 
     print(f"Downloading {len(missing)} embedding file(s) from HF dataset '{repo_id}' ...")
